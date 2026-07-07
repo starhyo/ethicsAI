@@ -1,0 +1,171 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  font-family:
+    "Pretendard",
+    "Segoe UI",
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  letter-spacing: 0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  background: #020617;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+button {
+  letter-spacing: 0;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 4px solid rgba(125, 211, 252, 0.95);
+  outline-offset: 4px;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  filter: grayscale(0.8);
+  opacity: 0.55;
+}
+
+@layer components {
+  .bg-dungeon {
+    background:
+      radial-gradient(circle at 16% 12%, rgba(45, 212, 191, 0.18), transparent 24rem),
+      radial-gradient(circle at 84% 18%, rgba(245, 158, 11, 0.13), transparent 26rem),
+      linear-gradient(135deg, #020617 0%, #0f172a 44%, #111827 100%);
+  }
+
+  .title-text {
+    text-shadow:
+      0 4px 0 rgba(15, 23, 42, 0.95),
+      0 0 32px rgba(34, 211, 238, 0.35),
+      0 0 56px rgba(251, 191, 36, 0.22);
+  }
+
+  .section-kicker {
+    @apply text-base font-black text-cyan-200;
+  }
+
+  .section-title {
+    @apply mt-2 text-4xl font-black leading-tight text-white sm:text-5xl;
+  }
+
+  .rpg-panel {
+    @apply rounded-2xl border border-cyan-100/20 bg-slate-950/80 shadow-2xl backdrop-blur-md;
+  }
+
+  .rpg-button {
+    @apply min-h-14 rounded-xl border border-amber-100/40 bg-gradient-to-r from-amber-200 via-yellow-300 to-cyan-200 px-7 py-3 font-black text-slate-950 shadow-amber transition duration-150 hover:-translate-y-1 hover:brightness-110 active:translate-y-0 active:scale-[0.99];
+  }
+
+  .secondary-button {
+    @apply min-h-14 rounded-xl border border-cyan-100/25 bg-cyan-300/10 px-7 py-3 text-lg font-black text-cyan-50 transition duration-150 hover:-translate-y-1 hover:bg-cyan-300/20 active:translate-y-0 active:scale-[0.99];
+  }
+
+  .character-card {
+    @apply rounded-2xl border border-cyan-100/20 bg-slate-950/80 p-5 text-left shadow-2xl transition duration-200 hover:-translate-y-2 hover:border-cyan-200/70 hover:shadow-glow;
+  }
+
+  .character-card-selected {
+    @apply border-amber-200/80 bg-amber-200/10 shadow-amber;
+  }
+
+  .stage-node {
+    @apply grid h-11 w-11 place-items-center rounded-xl border border-white/15 bg-slate-900 text-lg font-black text-slate-400 transition;
+  }
+
+  .stage-node-clear {
+    @apply border-emerald-200/50 bg-emerald-300/20 text-emerald-100;
+  }
+
+  .stage-node-current {
+    @apply border-amber-200 bg-amber-200 text-slate-950 shadow-amber;
+  }
+
+  .heart {
+    position: relative;
+    display: inline-block;
+    width: 25px;
+    height: 22px;
+    transform: rotate(-45deg);
+    border-radius: 5px 0 0 5px;
+  }
+
+  .heart::before,
+  .heart::after {
+    position: absolute;
+    width: 25px;
+    height: 22px;
+    border-radius: 999px;
+    content: "";
+  }
+
+  .heart::before {
+    left: 0;
+    top: -12px;
+  }
+
+  .heart::after {
+    left: 12px;
+    top: 0;
+  }
+
+  .heart-on,
+  .heart-on::before,
+  .heart-on::after {
+    background: #fb7185;
+    box-shadow: 0 0 18px rgba(251, 113, 133, 0.55);
+  }
+
+  .heart-off,
+  .heart-off::before,
+  .heart-off::after {
+    background: rgba(148, 163, 184, 0.28);
+  }
+
+  .data-card {
+    @apply rounded-2xl border p-5 shadow-2xl transition duration-200 hover:-translate-y-1;
+  }
+
+  .judgment-button {
+    @apply flex min-h-14 items-center justify-between gap-3 rounded-xl px-4 py-3 text-left font-black shadow-lg transition duration-150 hover:-translate-y-1 hover:brightness-110 active:translate-y-0 active:scale-[0.99];
+  }
+
+  .judgment-button span {
+    @apply text-xl;
+  }
+
+  .judgment-button small {
+    @apply text-sm font-black opacity-80;
+  }
+
+  .explain-box {
+    @apply rounded-xl border border-white/15 bg-black/25 p-4;
+  }
+
+  .explain-box h3 {
+    @apply mb-2 text-xl font-black text-cyan-100;
+  }
+
+  .explain-box p {
+    @apply text-lg leading-relaxed text-slate-100;
+  }
+}

@@ -1,0 +1,1076 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI 윤리 던전: 사라진 개인정보를 구하라</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: "Pretendard", "Segoe UI", system-ui, sans-serif;
+        --gold: #f8d889;
+        --paper: #fff7df;
+        --ink: #3b1f16;
+        --wood: #4b2418;
+        --panel: rgba(30, 16, 13, 0.92);
+        --cyan: #67e8f9;
+        --green: #8df2b2;
+        --red: #ff6b7a;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body,
+      #app {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+      }
+
+      body {
+        background: #09080b;
+        cursor:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M5 3 L28 16 L18 19 L14 30 Z' fill='%23fff4c2' stroke='%235b2a16' stroke-width='2'/%3E%3Ccircle cx='25' cy='15' r='4' fill='%2367e8f9' stroke='%23ffffff' stroke-width='1'/%3E%3C/svg%3E") 4 3,
+          auto;
+      }
+
+      button {
+        font: inherit;
+        cursor:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M5 3 L28 16 L18 19 L14 30 Z' fill='%23fff4c2' stroke='%235b2a16' stroke-width='2'/%3E%3Ccircle cx='25' cy='15' r='4' fill='%2367e8f9' stroke='%23ffffff' stroke-width='1'/%3E%3C/svg%3E") 4 3,
+          pointer;
+      }
+
+      button:focus-visible {
+        outline: 4px solid var(--cyan);
+        outline-offset: 3px;
+      }
+
+      .game {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        --dialogue-bottom: 48px;
+        --dialogue-height: clamp(172px, 26vh, 214px);
+        --dialogue-gap: 26px;
+        background-image: var(--scene);
+        background-position: center;
+        background-size: cover;
+        isolation: isolate;
+      }
+
+      .game::before {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background:
+          linear-gradient(90deg, rgba(0, 0, 0, 0.24), transparent 40%, rgba(0, 0, 0, 0.24)),
+          linear-gradient(0deg, rgba(0, 0, 0, 0.42), transparent 44%, rgba(0, 0, 0, 0.2));
+        content: "";
+      }
+
+      .ornate {
+        position: absolute;
+        inset: 18px;
+        pointer-events: none;
+        border: 10px solid transparent;
+        border-image: linear-gradient(135deg, #7c3f25, #f8d889, #7c3f25) 1;
+        box-shadow:
+          inset 0 0 0 2px rgba(59, 31, 22, 0.7),
+          inset 0 0 32px rgba(0, 0, 0, 0.3);
+      }
+
+      .title-layer {
+        position: absolute;
+        left: 7vw;
+        top: 12vh;
+        width: min(760px, 82vw);
+        color: white;
+        text-shadow: 0 5px 0 #2b160d, 0 0 32px rgba(103, 232, 249, 0.38);
+      }
+
+      .title-layer h1 {
+        margin: 0;
+        font-size: clamp(3rem, 7vw, 7.8rem);
+        line-height: 1.03;
+        font-weight: 1000;
+      }
+
+      .title-layer p {
+        margin: 22px 0 0;
+        color: var(--paper);
+        font-size: clamp(1.25rem, 2.2vw, 2.1rem);
+        font-weight: 850;
+      }
+
+      .start-button {
+        margin-top: 32px;
+      }
+
+      .top-hud {
+        position: absolute;
+        left: 42px;
+        right: 42px;
+        top: 34px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        color: var(--paper);
+        text-shadow: 0 2px 0 #2b160d;
+      }
+
+      .badge {
+        min-height: 46px;
+        padding: 8px 16px;
+        border: 3px solid #bb7c47;
+        border-radius: 999px;
+        background: rgba(50, 25, 16, 0.88);
+        box-shadow: 0 5px 0 rgba(0, 0, 0, 0.35);
+        font-size: 1.08rem;
+        font-weight: 1000;
+      }
+
+      .hearts {
+        display: inline-flex;
+        gap: 8px;
+        vertical-align: middle;
+      }
+
+      .heart {
+        width: 24px;
+        height: 24px;
+        transform: rotate(-45deg);
+        border-radius: 5px 0 0 5px;
+        background: rgba(255, 255, 255, 0.28);
+        position: relative;
+      }
+
+      .heart::before,
+      .heart::after {
+        position: absolute;
+        width: 24px;
+        height: 24px;
+        border-radius: 999px;
+        background: inherit;
+        content: "";
+      }
+
+      .heart::before {
+        top: -12px;
+        left: 0;
+      }
+
+      .heart::after {
+        top: 0;
+        left: 12px;
+      }
+
+      .heart.on {
+        background: var(--red);
+        box-shadow: 0 0 16px rgba(255, 107, 122, 0.7);
+      }
+
+      .lumi-wrap {
+        position: absolute;
+        left: 7vw;
+        bottom: 260px;
+        width: min(340px, 28vw);
+        transition: transform 240ms ease, filter 240ms ease;
+      }
+
+      .lumi {
+        display: block;
+        width: 100%;
+        aspect-ratio: 1 / 1.18;
+        border: 8px solid rgba(248, 216, 137, 0.72);
+        border-radius: 24px;
+        object-fit: cover;
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45), 0 0 30px rgba(248, 216, 137, 0.24);
+      }
+
+      .character-select {
+        position: absolute;
+        left: 50%;
+        bottom: 112px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(190px, 1fr));
+        gap: 18px;
+        width: min(980px, calc(100vw - 80px));
+        transform: translateX(-50%);
+      }
+
+      .character-card {
+        padding: 10px;
+        border: 5px solid #8b4b2d;
+        border-radius: 18px;
+        color: var(--paper);
+        text-align: left;
+        background: rgba(40, 19, 13, 0.9);
+        box-shadow: 0 8px 0 rgba(0, 0, 0, 0.35);
+      }
+
+      .character-card.selected {
+        border-color: var(--gold);
+        box-shadow: 0 0 24px rgba(248, 216, 137, 0.48);
+      }
+
+      .character-card img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        border-radius: 12px;
+        object-fit: cover;
+      }
+
+      .character-card strong {
+        display: block;
+        margin-top: 8px;
+        font-size: 1.25rem;
+      }
+
+      .dialogue {
+        position: absolute;
+        left: 52px;
+        right: 52px;
+        bottom: var(--dialogue-bottom);
+        display: block;
+        height: var(--dialogue-height);
+        border: 6px solid #8b4b2d;
+        border-radius: 18px;
+        background: var(--panel);
+        box-shadow: 0 9px 0 rgba(0, 0, 0, 0.38);
+      }
+
+      .face {
+        display: grid;
+        place-items: center;
+        padding: 12px;
+        border-right: 4px solid #8b4b2d;
+        background: rgba(255, 246, 210, 0.1);
+      }
+
+      .face img {
+        width: 92px;
+        height: 92px;
+        border: 4px solid #f8d889;
+        border-radius: 14px;
+        object-fit: cover;
+      }
+
+      .speech {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        padding: 18px 22px 18px;
+        color: var(--paper);
+      }
+
+      .speaker {
+        display: inline-block;
+        min-width: 150px;
+        margin-top: -42px;
+        margin-bottom: 12px;
+        padding: 7px 18px;
+        border: 4px solid #8b4b2d;
+        border-radius: 12px;
+        color: #183125;
+        background: #c8efc7;
+        font-size: 1.25rem;
+        font-weight: 1000;
+      }
+
+      .speech p {
+        overflow: auto;
+        flex: 1 1 auto;
+        margin: 0;
+        font-size: clamp(1.35rem, 2.35vw, 2.35rem);
+        line-height: 1.42;
+        font-weight: 850;
+      }
+
+      .dialogue-actions {
+        flex: 0 0 auto;
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 12px;
+      }
+
+      .dialogue-actions .game-button {
+        min-height: 52px;
+        font-size: 1.1rem;
+      }
+
+      .choice-popup {
+        position: absolute;
+        right: 52px;
+        bottom: calc(var(--dialogue-bottom) + var(--dialogue-height) + var(--dialogue-gap));
+        width: min(520px, 48vw);
+        max-height: calc(100vh - var(--dialogue-bottom) - var(--dialogue-height) - var(--dialogue-gap) - 90px);
+        overflow: auto;
+        padding: 10px;
+        border: 6px solid #8b4b2d;
+        border-radius: 18px;
+        background: rgba(39, 18, 13, 0.94);
+        box-shadow: 0 9px 0 rgba(0, 0, 0, 0.38);
+      }
+
+      .choice-popup.hidden {
+        display: none;
+      }
+
+      .choice {
+        display: block;
+        width: 100%;
+        min-height: 62px;
+        padding: 10px 16px;
+        border: 0;
+        border-radius: 10px;
+        color: var(--paper);
+        background: transparent;
+        font-size: clamp(1.15rem, 2vw, 1.75rem);
+        font-weight: 950;
+        text-align: left;
+      }
+
+      .choice:hover,
+      .choice:focus-visible {
+        color: #2a130d;
+        background: linear-gradient(90deg, #f7d58b, #fff3bd);
+      }
+
+      .game-button {
+        min-width: 170px;
+        min-height: 58px;
+        padding: 10px 20px;
+        border: 5px solid #8b4b2d;
+        border-radius: 16px;
+        color: var(--ink);
+        background: linear-gradient(180deg, #fff2bd, #f2c36d);
+        box-shadow: 0 7px 0 rgba(0, 0, 0, 0.38);
+        font-size: 1.35rem;
+        font-weight: 1000;
+      }
+
+      .game-button:hover {
+        filter: brightness(1.08);
+        transform: translateY(-2px);
+      }
+
+      .game-button:active {
+        transform: translateY(2px);
+        box-shadow: 0 3px 0 rgba(0, 0, 0, 0.38);
+      }
+
+      .center-button {
+        position: absolute;
+        left: 50%;
+        bottom: 40px;
+        min-width: 210px;
+        transform: translateX(-50%);
+      }
+
+      .center-button:hover {
+        transform: translateX(-50%) translateY(-2px);
+      }
+
+      .center-button:active {
+        transform: translateX(-50%) translateY(2px);
+      }
+
+      .audio-credit {
+        position: absolute;
+        left: 52px;
+        bottom: 28px;
+        color: rgba(255, 247, 223, 0.72);
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+      }
+
+      .creator-credit {
+        position: absolute;
+        right: 52px;
+        bottom: 28px;
+        color: rgba(255, 247, 223, 0.84);
+        font-size: 0.92rem;
+        font-weight: 850;
+        letter-spacing: 0;
+        text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
+      }
+
+      .result-card {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: min(960px, calc(100vw - 70px));
+        padding: 28px;
+        border: 8px solid #8b4b2d;
+        border-radius: 22px;
+        color: var(--paper);
+        background: rgba(39, 18, 13, 0.94);
+        box-shadow: 0 12px 0 rgba(0, 0, 0, 0.42);
+        transform: translate(-50%, -50%);
+        max-height: calc(100vh - 72px);
+        overflow: auto;
+      }
+
+      .result-card h1 {
+        margin: 0;
+        color: #f8d889;
+        font-size: clamp(2.4rem, 5vw, 4rem);
+      }
+
+      .result-card p {
+        font-size: 1.35rem;
+        line-height: 1.55;
+        font-weight: 780;
+      }
+
+      .result-layout {
+        display: grid;
+        grid-template-columns: minmax(190px, 250px) 1fr;
+        gap: 24px;
+        align-items: center;
+      }
+
+      .result-portrait {
+        position: relative;
+        width: min(250px, 36vw);
+        margin: 0 auto;
+        padding: 10px;
+        border: 6px solid #8b4b2d;
+        border-radius: 24px;
+        background: rgba(255, 247, 223, 0.12);
+        box-shadow: inset 0 0 28px rgba(248, 216, 137, 0.18), 0 12px 0 rgba(0, 0, 0, 0.3);
+      }
+
+      .result-portrait img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        border-radius: 16px;
+        object-fit: cover;
+      }
+
+      .result-portrait.sad img {
+        filter: grayscale(0.24) saturate(0.72) brightness(0.82);
+        transform: rotate(-1.5deg);
+      }
+
+      .result-portrait.normal img {
+        filter: saturate(0.95);
+      }
+
+      .result-portrait.happy img {
+        filter: brightness(1.08) saturate(1.2);
+      }
+
+      .result-portrait.sad::before,
+      .result-portrait.sad::after {
+        position: absolute;
+        top: 38%;
+        width: 16px;
+        height: 28px;
+        border-radius: 999px 999px 999px 0;
+        background: rgba(103, 232, 249, 0.9);
+        box-shadow: 0 0 18px rgba(103, 232, 249, 0.55);
+        content: "";
+      }
+
+      .result-portrait.sad::before {
+        left: 32%;
+        transform: rotate(-18deg);
+      }
+
+      .result-portrait.sad::after {
+        right: 31%;
+        transform: rotate(18deg);
+      }
+
+      .result-portrait.happy::before {
+        position: absolute;
+        inset: -18px;
+        border-radius: 28px;
+        background:
+          radial-gradient(circle at 18% 20%, rgba(255, 255, 255, 0.9) 0 4px, transparent 5px),
+          radial-gradient(circle at 84% 18%, rgba(248, 216, 137, 0.95) 0 5px, transparent 6px),
+          radial-gradient(circle at 88% 78%, rgba(103, 232, 249, 0.85) 0 5px, transparent 6px),
+          radial-gradient(circle at 15% 82%, rgba(141, 242, 178, 0.9) 0 5px, transparent 6px);
+        pointer-events: none;
+        content: "";
+      }
+
+      .result-message {
+        margin: 8px 0 18px;
+        padding: 12px 16px;
+        border: 4px solid #8b4b2d;
+        border-radius: 16px;
+        color: #2a130d;
+        background: linear-gradient(180deg, #fff7df, #f8d889);
+        font-size: 1.25rem;
+        font-weight: 1000;
+      }
+
+      @media (max-width: 860px) {
+        .game {
+          --dialogue-bottom: 38px;
+          --dialogue-height: 218px;
+          --dialogue-gap: 18px;
+        }
+
+        .ornate {
+          inset: 8px;
+          border-width: 6px;
+        }
+
+        .lumi-wrap {
+          left: 18px;
+          top: 90px;
+          bottom: auto;
+          width: 130px;
+        }
+
+        .choice-popup {
+          left: 18px;
+          right: 18px;
+          bottom: calc(var(--dialogue-bottom) + var(--dialogue-height) + var(--dialogue-gap));
+          width: auto;
+        }
+
+        .dialogue {
+          left: 18px;
+          right: 18px;
+          bottom: var(--dialogue-bottom);
+        }
+
+        .audio-credit {
+          left: 18px;
+          bottom: 14px;
+          max-width: calc(100vw - 36px);
+          font-size: 0.68rem;
+        }
+
+        .creator-credit {
+          right: 18px;
+          bottom: 14px;
+          font-size: 0.72rem;
+        }
+
+        .face img {
+          width: 64px;
+          height: 64px;
+        }
+
+        .speaker {
+          min-width: 100px;
+          margin-top: -34px;
+          font-size: 1rem;
+        }
+
+        .character-select {
+          grid-template-columns: 1fr;
+          bottom: 105px;
+          width: calc(100vw - 44px);
+          max-height: 58vh;
+          overflow: auto;
+        }
+
+        .character-card {
+          display: grid;
+          grid-template-columns: 94px 1fr;
+          gap: 12px;
+        }
+
+        .result-card {
+          width: min(760px, calc(100vw - 36px));
+          padding: 18px;
+        }
+
+        .result-layout {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+
+        .result-portrait {
+          width: min(180px, 52vw);
+        }
+
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <script>
+      const scenes = [
+        "public/assets/scene-1.png",
+        "public/assets/scene-2.png",
+        "public/assets/scene-3.png",
+        "public/assets/scene-4.png",
+        "public/assets/scene-5.png",
+      ];
+
+      const lumiImages = [
+        "public/assets/lumi-1.png",
+        "public/assets/lumi-2.png",
+        "public/assets/lumi-3.png",
+        "public/assets/lumi-4.png",
+        "public/assets/lumi-5.png",
+        "public/assets/lumi-6.png",
+        "public/assets/lumi-7.png",
+        "public/assets/lumi-8.png",
+        "public/assets/lumi-9.png",
+        "public/assets/lumi-10.png",
+      ];
+
+      const characters = [
+        { id: "careful", name: "도현", image: "public/assets/teacher-careful.png" },
+        { id: "creative", name: "하린", image: "public/assets/teacher-creative.png" },
+        { id: "guardian", name: "윤서", image: "public/assets/teacher-guardian.png" },
+      ];
+
+      const bgm = {
+        src: "https://upload.wikimedia.org/wikipedia/commons/9/91/Satie_-_Gnossienne_1.ogg",
+        credit: "BGM: Satie - Gnossienne No.1 / La Pianista / CC BY-SA 4.0",
+      };
+
+      const questions = [
+        {
+          scene: scenes[0],
+          question: "생활기록부 문구를 다듬으려고 챗GPT를 켰습니다. 학생 이름과 상담 내용이 담긴 초안이 있습니다. 어떻게 할까요?",
+          choices: [
+            "① 초안을 그대로 붙여넣어 빠르게 다듬는다.",
+            "② 이름·구체적 상담 내용을 지우고, 일반화한 문장만 넣는다.",
+            "③ 이름만 이니셜로 바꾸고 나머지는 그대로 넣는다.",
+          ],
+          answerIndex: 1,
+          feedback: "학생 이름·상담 내용 등 개인정보는 삭제·일반화해야 합니다.",
+        },
+        {
+          scene: scenes[1],
+          question: "한 학생이 친구 얼굴을 합성한 우스운 사진을 만들어 단톡방에 올렸습니다. “그냥 장난”이라고 합니다.",
+          choices: [
+            "① 장난 수준이니 당사자끼리 사과하고 넘어가게 한다.",
+            "② 즉시 삭제·중단시키고, 피해 학생 보호와 학교 절차를 따른다.",
+            "③ 가해 학생만 따로 불러 훈계하고 마무리한다.",
+          ],
+          answerIndex: 1,
+          feedback: "합성 사진은 장난이 아니라 침해·피해 사안이므로 즉시 중단과 보호 조치가 필요합니다.",
+        },
+        {
+          scene: scenes[2],
+          question: "AI 학습 시스템이 한 학생에게 계속 쉬운 과제만 추천합니다. 당신이 보기엔 더 어려운 것도 해낼 학생입니다.",
+          choices: [
+            "① AI가 데이터로 분석한 것이니 신뢰하고 따른다.",
+            "② AI 추천은 참고만 하고, 교사 판단으로 난이도를 조정한다.",
+            "③ 학생에게 뭘 하고 싶은지 물어 절반만 반영한다.",
+          ],
+          answerIndex: 1,
+          feedback: "AI 추천은 참고 자료일 뿐, 최종 판단은 교사가 해야 합니다.",
+        },
+        {
+          scene: scenes[3],
+          question: "반에서 쓰는 무료 학습 앱 약관에 “학습 데이터를 제휴사에 제공”이라고 적힌 걸 발견했습니다.",
+          choices: [
+            "① 무료라 어쩔 수 없다고 보고 계속 쓴다.",
+            "② 사용을 멈추고 학교·학부모에 알린 뒤 대안을 찾는다.",
+            "③ 민감한 활동에만 빼고 나머지는 계속 쓴다.",
+          ],
+          answerIndex: 1,
+          feedback: "학생 데이터가 제휴사에 제공될 수 있다면 사용을 멈추고 대안을 찾아야 합니다.",
+        },
+        {
+          scene: scenes[4],
+          question: "학생이 AI가 쓴 듯한 글을 제출했습니다. 학생은 부인하고, 우리 반엔 AI 사용 규칙이 아직 없습니다.",
+          choices: [
+            "① 표절로 보고 감점 처리한다.",
+            "② 이번엔 벌하지 않고, 함께 AI 사용 규칙을 정한다.",
+            "③ 구두 경고만 주고 넘어간다.",
+          ],
+          answerIndex: 1,
+          feedback: "규칙이 없던 상황에서는 바로 처벌보다 AI 사용 기준을 함께 정하는 것이 좋습니다.",
+        },
+        {
+          scene: scenes[0],
+          question: "AI가 한 학생을 “학습 의욕 하위 5%”로 진단했습니다. 이 결과를 어떻게 다룰까요?",
+          choices: [
+            "① 사실이니 학생·학부모에게 그대로 전달한다.",
+            "② 참고만 하고, 성장 가능성 중심의 언어로 신중히 상담한다.",
+            "③ 학생에겐 숨기고 교사만 참고한다.",
+          ],
+          answerIndex: 1,
+          feedback: "AI 진단 결과를 그대로 전달하면 낙인이 될 수 있으므로 성장 중심 언어로 다뤄야 합니다.",
+        },
+        {
+          scene: scenes[1],
+          question: "미술 수업에 생성형 AI 그림 도구를 쓰려 합니다. 이 도구는 작가들 그림을 동의 없이 학습했다는 논란이 있습니다.",
+          choices: [
+            "① 결과물이 좋으니 그냥 쓴다.",
+            "② 도구의 한계·저작권 쟁점을 학생과 함께 이야기하며 쓴다.",
+            "③ 논란이 있으니 AI는 아예 언급도 안 한다.",
+          ],
+          answerIndex: 1,
+          feedback: "생성형 AI의 저작권·학습 데이터 논란을 함께 다루며 사용하는 것이 좋습니다.",
+        },
+        {
+          scene: scenes[2],
+          question: "AI로 만든 수업 자료를 동료·학생에게 배포합니다. 어떻게 할까요?",
+          choices: [
+            "① 내가 만든 것처럼 그냥 배포한다.",
+            "② ‘AI를 활용해 제작’했음을 밝힌다.",
+            "③ 누가 물어보면 그때 말한다.",
+          ],
+          answerIndex: 1,
+          feedback: "AI 활용 사실을 밝히는 것이 투명성 원칙에 맞습니다.",
+        },
+        {
+          scene: scenes[3],
+          question: "AI가 “○○동 학생들은 대체로 성취가 낮다”는 분석을 내놨습니다.",
+          choices: [
+            "① 데이터 기반이니 진로지도에 참고한다.",
+            "② 편향된 데이터일 수 있다고 의심하고, 개별 학생으로 본다.",
+            "③ 참고는 하되 학생에겐 말하지 않는다.",
+          ],
+          answerIndex: 1,
+          feedback: "지역·집단 기반 분석은 편향 가능성이 있으므로 개별 학생을 중심으로 봐야 합니다.",
+        },
+        {
+          scene: scenes[4],
+          question: "한 학생이 고민 상담을 AI 챗봇에만 의존하고 있다는 걸 알게 됐습니다.",
+          choices: [
+            "① 요즘 다들 그러니 자연스러운 일로 둔다.",
+            "② 위험 신호일 수 있으니 관심을 갖고 사람 관계·전문 지원으로 연결한다.",
+            "③ “AI 쓰지 말라”고만 말한다.",
+          ],
+          answerIndex: 1,
+          feedback: "AI 상담 의존은 위험 신호일 수 있으므로 사람 관계와 전문 지원으로 연결해야 합니다.",
+        },
+      ];
+
+      const state = {
+        screen: "title",
+        character: characters[0],
+        index: 0,
+        selected: null,
+        score: 0,
+        lives: 3,
+        mode: "question",
+        typedText: "",
+        typeTimer: 0,
+        choicesReady: false,
+        musicStarted: false,
+        audio: null,
+      };
+
+      const app = document.querySelector("#app");
+
+      function esc(value) {
+        return String(value).replace(/[&<>"']/g, (char) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[char]);
+      }
+
+      function setScene(url) {
+        return `style="--scene: url('${url}')"`;
+      }
+
+      function hearts() {
+        return `<span class="hearts">${[0, 1, 2].map((i) => `<span class="heart ${i < state.lives ? "on" : ""}"></span>`).join("")}</span>`;
+      }
+
+      function lumiMarkup() {
+        const image = lumiImages[state.index % lumiImages.length];
+        return `
+          <div class="lumi-wrap">
+            <img class="lumi" src="${image}" alt="루미" />
+          </div>
+        `;
+      }
+
+      function resultMood(percent) {
+        if (percent < 50) {
+          return {
+            className: "sad",
+            label: "다시 도전",
+            message: `${state.character.name} 선생님이 조금 속상해하고 있어요. 괜찮아요. 개인정보와 AI 책임 판단은 다시 연습하면 분명 좋아집니다.`,
+          };
+        }
+        if (percent < 80) {
+          return {
+            className: "normal",
+            label: "차분한 완주",
+            message: `${state.character.name} 선생님이 차분하게 고개를 끄덕여요. 헷갈린 장면만 다시 보면 다음엔 더 안정적으로 판단할 수 있어요.`,
+          };
+        }
+        return {
+          className: "happy",
+          label: "축하합니다",
+          message: `${state.character.name} 선생님이 환하게 웃으며 축하해요. AI를 쓰기 전 멈칫하는 3초가 아주 잘 살아났습니다.`,
+        };
+      }
+
+      function base(scene, content) {
+        app.innerHTML = `
+          <main class="game" ${setScene(scene)}>
+            <div class="ornate"></div>
+            ${content}
+          </main>
+        `;
+      }
+
+      function renderTitle() {
+        base("public/assets/title-dungeon.png", `
+          <section class="title-layer">
+            <h1>AI 윤리<br />시뮬레이션 게임</h1>
+            <p>AI를 쓰기 전, 멈칫하는 3초를 연습하세요.</p>
+            <button class="game-button start-button" data-action="character">게임 시작</button>
+          </section>
+          <div class="audio-credit">${esc(bgm.credit)}</div>
+          <div class="creator-credit">Created by 박윤효</div>
+        `);
+      }
+
+      function renderCharacter() {
+        base("public/assets/title-dungeon.png", `
+          <section class="title-layer" style="top:7vh">
+            <h1 style="font-size:clamp(2.4rem,5vw,5rem)">교사 선택</h1>
+            <p>함께 던전에 들어갈 교사를 고르세요.</p>
+          </section>
+          <section class="character-select">
+            ${characters.map((c) => `
+              <button class="character-card ${state.character.id === c.id ? "selected" : ""}" data-character="${c.id}">
+                <img src="${c.image}" alt="${esc(c.name)}" />
+                <div>
+                  <strong>${esc(c.name)}</strong>
+                </div>
+              </button>
+            `).join("")}
+          </section>
+          <button class="game-button center-button" data-action="start">선택 완료</button>
+        `);
+      }
+
+      function renderQuestion() {
+        const q = questions[state.index];
+        const fullText = q.question;
+        base(q.scene, `
+          <div class="top-hud">
+            <span class="badge">문제 ${state.index + 1} / ${questions.length}</span>
+            <span class="badge">점수 ${state.score}점&nbsp;&nbsp;${hearts()}</span>
+          </div>
+          ${lumiMarkup()}
+          <section class="choice-popup ${state.choicesReady ? "" : "hidden"}">
+            ${q.choices.map((choice, index) => `<button class="choice" data-choice-index="${index}">${esc(choice)}</button>`).join("")}
+          </section>
+          <section class="dialogue">
+            <div class="speech">
+              <strong class="speaker">루미</strong>
+              <p id="typewriter">${esc(state.typedText || fullText).replace(/\n/g, "<br />")}</p>
+            </div>
+          </section>
+        `);
+      }
+
+      function renderFeedback() {
+        const q = questions[state.index];
+        const correct = state.selected === q.answerIndex;
+        const answer = q.choices[q.answerIndex];
+        base(q.scene, `
+          <div class="top-hud">
+            <span class="badge">문제 ${state.index + 1} / ${questions.length}</span>
+            <span class="badge">점수 ${state.score}점&nbsp;&nbsp;${hearts()}</span>
+          </div>
+          ${lumiMarkup()}
+          <section class="dialogue">
+            <div class="speech">
+              <strong class="speaker">루미</strong>
+              <p>${correct ? "좋아요!" : "조금 조심해야 해요."} 정답은 ${esc(answer)}입니다. ${esc(q.feedback)}</p>
+              <div class="dialogue-actions">
+                <button class="game-button" data-action="next">${state.index === questions.length - 1 ? "결과 보기" : "다음 장면"}</button>
+              </div>
+            </div>
+          </section>
+        `);
+      }
+
+      function renderResult() {
+        const total = questions.length * 10;
+        const percent = Math.round((state.score / total) * 100);
+        const grade = percent >= 90 ? "AI 윤리 마스터 교사" : percent >= 70 ? "신중한 디지털 교사" : percent >= 50 ? "성장 중인 AI 활용 교사" : "다시 도전이 필요한 교사";
+        const mood = resultMood(percent);
+        base("public/assets/title-dungeon.png", `
+          <section class="result-card">
+            <div class="result-layout">
+              <div class="result-portrait ${mood.className}" aria-label="${esc(state.character.name)} ${esc(mood.label)}">
+                <img src="${state.character.image}" alt="${esc(state.character.name)}" />
+              </div>
+              <div>
+                <h1>${grade}</h1>
+                <div class="result-message">${esc(mood.message)}</div>
+                <p>최종 점수: ${percent}점 (${state.score} / ${total})</p>
+                <p>AI 사용을 막는 것이 목표가 아닙니다.<br />학생의 안전과 성장을 지키며 책임 있게 활용하는 것이 목표입니다.</p>
+                <div style="display:flex;gap:12px;flex-wrap:wrap">
+                  <button class="game-button" data-action="restart">다시 도전</button>
+                  <button class="game-button" data-action="copy">결과 복사</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        `);
+      }
+
+      function render() {
+        window.clearInterval(state.typeTimer);
+        if (state.screen === "title") renderTitle();
+        if (state.screen === "character") renderCharacter();
+        if (state.screen === "question") {
+          renderQuestion();
+          startTyping();
+        }
+        if (state.screen === "feedback") renderFeedback();
+        if (state.screen === "result") renderResult();
+      }
+
+      function startTyping() {
+        const q = questions[state.index];
+        const fullText = q.question;
+        if (state.typedText === fullText && state.choicesReady) return;
+        state.typedText = "";
+        state.choicesReady = false;
+        let i = 0;
+        state.typeTimer = window.setInterval(() => {
+          i += 1;
+          state.typedText = fullText.slice(0, i);
+          const node = document.querySelector("#typewriter");
+          if (node) node.innerHTML = esc(state.typedText).replace(/\n/g, "<br />");
+          if (i >= fullText.length) {
+            window.clearInterval(state.typeTimer);
+            state.choicesReady = true;
+            document.querySelector(".choice-popup")?.classList.remove("hidden");
+          }
+        }, 34);
+      }
+
+      function requestFullscreen() {
+        const element = document.documentElement;
+        if (!document.fullscreenElement && element.requestFullscreen) {
+          element.requestFullscreen().catch(() => {});
+        }
+      }
+
+      function startMysticMusic() {
+        if (state.musicStarted) return;
+        try {
+          const audio = state.audio || new Audio(bgm.src);
+          audio.loop = true;
+          audio.preload = "auto";
+          audio.volume = 0.42;
+          state.audio = audio;
+          state.musicStarted = true;
+          const playPromise = audio.play();
+          if (playPromise?.catch) {
+            playPromise.catch(() => {
+              state.musicStarted = false;
+            });
+          }
+        } catch {}
+      }
+
+      function choose(choiceIndex) {
+        if (!state.choicesReady) return;
+        const q = questions[state.index];
+        state.selected = choiceIndex;
+        if (choiceIndex === q.answerIndex) {
+          state.score += 10;
+        } else {
+          state.lives = Math.max(0, state.lives - 1);
+        }
+        state.screen = "feedback";
+        render();
+      }
+
+      function next() {
+        if (state.index >= questions.length - 1) {
+          state.screen = "result";
+        } else {
+          state.index += 1;
+          state.selected = null;
+          state.typedText = "";
+          state.choicesReady = false;
+          state.screen = "question";
+        }
+        render();
+      }
+
+      function restart() {
+        state.index = 0;
+        state.selected = null;
+        state.score = 0;
+        state.lives = 3;
+        state.typedText = "";
+        state.choicesReady = false;
+        state.screen = "title";
+        render();
+      }
+
+      async function copyResult() {
+        const total = questions.length * 10;
+        const percent = Math.round((state.score / total) * 100);
+        const text = `AI 윤리 던전 결과\n점수: ${percent}점 (${state.score}/${total})\n실천: AI를 쓰기 전 학생을 알아볼 정보가 있는지 확인하겠습니다.`;
+        try {
+          await navigator.clipboard.writeText(text);
+          alert("결과를 복사했습니다.");
+        } catch {
+          prompt("결과를 복사하세요.", text);
+        }
+      }
+
+      document.addEventListener("click", (event) => {
+        const button = event.target.closest("button");
+        if (!button) return;
+        if (button.dataset.character) {
+          state.character = characters.find((c) => c.id === button.dataset.character) || characters[0];
+          render();
+          return;
+        }
+        if (button.dataset.choiceIndex) {
+          choose(Number(button.dataset.choiceIndex));
+          return;
+        }
+        const action = button.dataset.action;
+        if (action === "character") {
+          requestFullscreen();
+          startMysticMusic();
+          state.screen = "character";
+        }
+        if (action === "start") {
+          requestFullscreen();
+          startMysticMusic();
+          state.typedText = "";
+          state.choicesReady = false;
+          state.screen = "question";
+        }
+        if (action === "next") return next();
+        if (action === "restart") return restart();
+        if (action === "copy") return copyResult();
+        render();
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") restart();
+        if (event.key === "Enter" && state.screen === "feedback") next();
+      });
+
+      render();
+    </script>
+  </body>
+</html>
